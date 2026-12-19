@@ -189,6 +189,8 @@ class _$SaleRecord extends SaleRecord {
   @override
   final SaleSeller? seller;
   @override
+  final SaleLocation? location;
+  @override
   final SaleProduct? product;
 
   factory _$SaleRecord([void Function(SaleRecordBuilder)? updates]) =>
@@ -214,6 +216,7 @@ class _$SaleRecord extends SaleRecord {
     this.quantity,
     this.customer,
     this.seller,
+    this.location,
     this.product,
   }) : super._();
   @override
@@ -246,6 +249,7 @@ class _$SaleRecord extends SaleRecord {
         quantity == other.quantity &&
         customer == other.customer &&
         seller == other.seller &&
+        location == other.location &&
         product == other.product;
   }
 
@@ -271,6 +275,7 @@ class _$SaleRecord extends SaleRecord {
     _$hash = $jc(_$hash, quantity.hashCode);
     _$hash = $jc(_$hash, customer.hashCode);
     _$hash = $jc(_$hash, seller.hashCode);
+    _$hash = $jc(_$hash, location.hashCode);
     _$hash = $jc(_$hash, product.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -298,6 +303,7 @@ class _$SaleRecord extends SaleRecord {
           ..add('quantity', quantity)
           ..add('customer', customer)
           ..add('seller', seller)
+          ..add('location', location)
           ..add('product', product))
         .toString();
   }
@@ -386,6 +392,11 @@ class SaleRecordBuilder implements Builder<SaleRecord, SaleRecordBuilder> {
   SaleSellerBuilder get seller => _$this._seller ??= SaleSellerBuilder();
   set seller(SaleSellerBuilder? seller) => _$this._seller = seller;
 
+  SaleLocationBuilder? _location;
+  SaleLocationBuilder get location =>
+      _$this._location ??= SaleLocationBuilder();
+  set location(SaleLocationBuilder? location) => _$this._location = location;
+
   SaleProductBuilder? _product;
   SaleProductBuilder get product => _$this._product ??= SaleProductBuilder();
   set product(SaleProductBuilder? product) => _$this._product = product;
@@ -416,6 +427,7 @@ class SaleRecordBuilder implements Builder<SaleRecord, SaleRecordBuilder> {
       _quantity = $v.quantity;
       _customer = $v.customer?.toBuilder();
       _seller = $v.seller?.toBuilder();
+      _location = $v.location?.toBuilder();
       _product = $v.product?.toBuilder();
       _$v = null;
     }
@@ -460,6 +472,7 @@ class SaleRecordBuilder implements Builder<SaleRecord, SaleRecordBuilder> {
             quantity: quantity,
             customer: _customer?.build(),
             seller: _seller?.build(),
+            location: _location?.build(),
             product: _product?.build(),
           );
     } catch (_) {
@@ -469,6 +482,8 @@ class SaleRecordBuilder implements Builder<SaleRecord, SaleRecordBuilder> {
         _customer?.build();
         _$failedField = 'seller';
         _seller?.build();
+        _$failedField = 'location';
+        _location?.build();
         _$failedField = 'product';
         _product?.build();
       } catch (e) {

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../shared/widgets/snackbar_helper.dart';
 import '../../sales/providers/seller_sales_provider.dart';
+import '../widgets/bill_location_picker.dart';
 import '../widgets/bill_payment_mode_picker.dart';
 
 /// Default charges (UI prefill only; backend accepts any positive amount).
@@ -27,7 +28,9 @@ const _serviceLabels = <String, String>{
 };
 
 class CreateServiceBillScreen extends ConsumerStatefulWidget {
-  const CreateServiceBillScreen({super.key});
+  const CreateServiceBillScreen({super.key, this.initialLocationId});
+
+  final int? initialLocationId;
 
   @override
   ConsumerState<CreateServiceBillScreen> createState() =>
@@ -45,7 +48,14 @@ class _CreateServiceBillScreenState
 
   String _serviceType = 'BATTERY_CHECK_2W';
   String _paymentMode = 'CASH';
+  int? _locationId;
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _locationId = widget.initialLocationId;
+  }
 
   bool get _needsPlace => _serviceType == 'JUMPSTART';
 
@@ -81,13 +91,18 @@ class _CreateServiceBillScreenState
     required String customerNumber,
     String? vehicleNumber,
     String? place,
+    String? shopName,
   }) {
     final dateStr = DateFormat('MMM dd, yyyy').format(DateTime.now());
     final shareText = StringBuffer()
       ..writeln('🧾 *SERVICE RECEIPT*')
       ..writeln('--------------------------------')
       ..writeln('🧾 Bill: $billNumber')
-      ..writeln('📅 Date: $dateStr')
+      ..writeln('📅 Date: $dateStr');
+    if (shopName != null && shopName.isNotEmpty) {
+      shareText.writeln('🏪 Shop: $shopName');
+    }
+    shareText
       ..writeln('👤 Customer: $customerName ($customerNumber)')
       ..writeln('🛠️ Service: $serviceTypeLabel')
       ..writeln('💰 Amount Paid: ₹${amount.toStringAsFixed(0)}');
@@ -188,6 +203,7 @@ class _CreateServiceBillScreenState
                 : _vehicleNumberController.text.trim(),
             place: _needsPlace ? _placeController.text.trim() : null,
             paymentMode: _paymentMode,
+            locationId: _locationId,
           );
       if (!mounted) return;
       _showShareModal(
@@ -201,6 +217,7 @@ class _CreateServiceBillScreenState
             ? null
             : _vehicleNumberController.text.trim(),
         place: _needsPlace ? _placeController.text.trim() : null,
+        shopName: resolveSelectedLocationName(ref, _locationId),
       );
     } catch (e) {
       // DioExceptions handled by ApiInterceptor (same as CreateBillScreen)
@@ -222,6 +239,10 @@ class _CreateServiceBillScreenState
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              BillLocationPicker(
+                selectedLocationId: _locationId,
+                onChanged: (nextId) => setState(() => _locationId = nextId),
+              ),
               DropdownButtonFormField<String>(
                 key: ValueKey(_serviceType),
                 initialValue: _serviceType,

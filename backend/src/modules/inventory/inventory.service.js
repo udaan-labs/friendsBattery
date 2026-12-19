@@ -1,7 +1,11 @@
 const crypto = require('crypto');
 const inventoryRepository = require('./inventory.repository');
 const { resolveUnitScope } = require('./inventory.scope');
-const { getDefaultWarehouseId, getUserLocationId } = require('../../shared/utils/location.util');
+const {
+  getDefaultWarehouseId,
+  getUserLocationId,
+  resolveBillingLocationId,
+} = require('../../shared/utils/location.util');
 const { prisma } = require('../../config/db');
 const { httpError } = require('../../shared/utils/http-error');
 const { assertAccess } = require('../../shared/utils/access.util');
@@ -619,7 +623,7 @@ class InventoryService {
    * @param {string} serialNumber
    * @param {{ id: number, role: string, locationId?: number|null }} actor
    */
-  async scanForSale(serialNumber, actor) {
+  async scanForSale(serialNumber, actor, requestedLocationId = null) {
     const cleanSerial = serialNumber ? serialNumber.trim() : '';
     const where = {
       serialNumber: { equals: cleanSerial, mode: 'insensitive' },
@@ -632,7 +636,15 @@ class InventoryService {
       }
       where.currentLocationId = BigInt(actor.locationId);
     } else {
-      where.ownerId = BigInt(actor.id);
+      const targetLocationId = await resolveBillingLocationId(
+        actor,
+        requestedLocationId
+      );
+      if (targetLocationId != null) {
+        where.currentLocationId = BigInt(targetLocationId);
+      } else {
+        where.ownerId = BigInt(actor.id);
+      }
     }
 
     const unit = await prisma.productUnit.findFirst({
@@ -648,7 +660,12 @@ class InventoryService {
     });
 
     if (!unit) {
-      throw httpError(404, 'Product not found in your available inventory');
+      throw httpError(
+        404,
+        requestedLocationId != null && isAdminLikeRole(actor.role)
+          ? 'Product not found in the selected shop inventory'
+          : 'Product not found in your available inventory'
+      );
     }
 
     return {

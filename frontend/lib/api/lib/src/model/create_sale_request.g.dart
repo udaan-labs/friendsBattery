@@ -171,6 +171,8 @@ class _$CreateSaleRequest extends CreateSaleRequest {
   final CreateSaleRequestPaymentModeEnum? paymentMode;
   @override
   final num? amountPaid;
+  @override
+  final int? locationId;
 
   factory _$CreateSaleRequest([
     void Function(CreateSaleRequestBuilder)? updates,
@@ -188,6 +190,7 @@ class _$CreateSaleRequest extends CreateSaleRequest {
     this.scrapSerial,
     this.paymentMode,
     this.amountPaid,
+    this.locationId,
   }) : super._();
   @override
   CreateSaleRequest rebuild(void Function(CreateSaleRequestBuilder) updates) =>
@@ -211,7 +214,8 @@ class _$CreateSaleRequest extends CreateSaleRequest {
         saleType == other.saleType &&
         scrapSerial == other.scrapSerial &&
         paymentMode == other.paymentMode &&
-        amountPaid == other.amountPaid;
+        amountPaid == other.amountPaid &&
+        locationId == other.locationId;
   }
 
   @override
@@ -228,6 +232,7 @@ class _$CreateSaleRequest extends CreateSaleRequest {
     _$hash = $jc(_$hash, scrapSerial.hashCode);
     _$hash = $jc(_$hash, paymentMode.hashCode);
     _$hash = $jc(_$hash, amountPaid.hashCode);
+    _$hash = $jc(_$hash, locationId.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -245,7 +250,8 @@ class _$CreateSaleRequest extends CreateSaleRequest {
           ..add('saleType', saleType)
           ..add('scrapSerial', scrapSerial)
           ..add('paymentMode', paymentMode)
-          ..add('amountPaid', amountPaid))
+          ..add('amountPaid', amountPaid)
+          ..add('locationId', locationId))
         .toString();
   }
 }
@@ -304,6 +310,10 @@ class CreateSaleRequestBuilder
   num? get amountPaid => _$this._amountPaid;
   set amountPaid(num? amountPaid) => _$this._amountPaid = amountPaid;
 
+  int? _locationId;
+  int? get locationId => _$this._locationId;
+  set locationId(int? locationId) => _$this._locationId = locationId;
+
   CreateSaleRequestBuilder() {
     CreateSaleRequest._defaults(this);
   }
@@ -322,6 +332,7 @@ class CreateSaleRequestBuilder
       _scrapSerial = $v.scrapSerial;
       _paymentMode = $v.paymentMode;
       _amountPaid = $v.amountPaid;
+      _locationId = $v.locationId;
       _$v = null;
     }
     return this;
@@ -379,6 +390,7 @@ class CreateSaleRequestBuilder
           scrapSerial: scrapSerial,
           paymentMode: paymentMode,
           amountPaid: amountPaid,
+          locationId: locationId,
         );
     replace(_$result);
     return _$result;

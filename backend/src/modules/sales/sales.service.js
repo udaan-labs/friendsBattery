@@ -5,9 +5,11 @@ const ROLES = require('../../shared/constants/roles');
 const {
   resolveAdminShopScope,
   resolveShopSellerIds,
+  resolveShopLocationIds,
   isUserInShopScope,
   isLocationInShopScope,
 } = require('../../shared/utils/shop-scope.util');
+const { resolveBillingLocationId } = require('../../shared/utils/location.util');
 const { prisma } = require('../../config/db');
 const { assertAccess } = require('../../shared/utils/access.util');
 
@@ -74,6 +76,16 @@ class SalesService {
     };
   }
 
+  _formatLocation(location) {
+    if (!location) return null;
+    return {
+      id: Number(location.id),
+      name: location.name,
+      code: location.code,
+      type: location.type,
+    };
+  }
+
   _formatSale(sale) {
     return {
       id: Number(sale.id),
@@ -97,6 +109,7 @@ class SalesService {
         user_name: sale.seller.userName,
         shop_name: sale.seller.shopName
       } : null,
+      location: this._formatLocation(sale.location),
       product: sale.product ? {
         id: Number(sale.product.id),
         product_name: sale.product.productName.name,
@@ -107,31 +120,39 @@ class SalesService {
 
   /**
    * Create a new sale transaction.
-   * SA/Admin/Seller: claim unit by ownerId = actor.id.
+   * SA/Admin with location_id: claim AVAILABLE unit at that in-scope location.
+   * SA/Admin/Seller without location_id: claim unit by ownerId = actor.id.
    * EMPLOYEE: claim AVAILABLE unit at actor.locationId; sellerId on sale = employee.
-   * @param {Object} data Request body
-   * @param {{ id: number|bigint, role: string, locationId?: number|null }} actor
    */
   async createSale(data, actor) {
     const sellerId = actor.id;
     const isEmployee = actor.role === ROLES.EMPLOYEE;
     const sellPrice = Number(data.sell_price);
 
+    if (isEmployee && actor.locationId == null) {
+      throw httpError(400, 'Your account has no shop location. Contact admin.');
+    }
+
+    const targetLocationId = isEmployee
+      ? actor.locationId
+      : await resolveBillingLocationId(actor, data.location_id);
+
     const customer = await this._ensureCustomer(
       data.customer_name,
       data.customer_number
     );
 
-    if (isEmployee && actor.locationId == null) {
-      throw httpError(400, 'Your account has no shop location. Contact admin.');
-    }
-
     const productUnit = await salesRepository.findAvailableProductUnit(
       data.serial_number,
-      isEmployee ? { locationId: actor.locationId } : { ownerId: sellerId }
+      targetLocationId != null ? { locationId: targetLocationId } : { ownerId: sellerId }
     );
     if (!productUnit) {
-      throw httpError(404, 'The scanned serial number is not available in your inventory.');
+      throw httpError(
+        404,
+        targetLocationId != null && !isEmployee
+          ? 'The scanned serial number is not available at the selected shop.'
+          : 'The scanned serial number is not available in your inventory.'
+      );
     }
 
     if (
@@ -166,6 +187,7 @@ class SalesService {
       productId: productUnit.productId,
       customerId: customer.id,
       sellerId,
+      locationId: targetLocationId,
       ownerId: productUnit.ownerId,
       sellPrice,
       serialNumber: productUnit.serialNumber,
@@ -174,7 +196,7 @@ class SalesService {
       paymentMode,
       amountPaid,
       scrapSerial: saleType === 'SCRAP' ? data.scrap_serial || null : null,
-      claimByLocationId: isEmployee ? actor.locationId : null,
+      claimByLocationId: targetLocationId,
     });
 
     return { transaction_id: Number(sale.id) };
@@ -182,10 +204,13 @@ class SalesService {
 
   /**
    * Service bill (check / charge / jumpstart / inverter) — no inventory move.
-   * @param {Object} data Request body
-   * @param {{ id: number|bigint }} actor
    */
   async createServiceBill(data, actor) {
+    const targetLocationId =
+      actor.role === ROLES.EMPLOYEE
+        ? actor.locationId ?? null
+        : await resolveBillingLocationId(actor, data.location_id);
+
     const customer = await this._ensureCustomer(
       data.customer_name,
       data.customer_number
@@ -193,6 +218,7 @@ class SalesService {
 
     const bill = await salesRepository.createServiceBill({
       sellerId: actor.id,
+      locationId: targetLocationId,
       customerId: customer.id,
       serviceType: data.service_type,
       amount: Number(data.amount),
@@ -206,8 +232,6 @@ class SalesService {
 
   /**
    * Rent unit out with deposit. Unit → RENTED + ledger RENTED.
-   * @param {Object} data Request body
-   * @param {{ id: number|bigint, role: string, locationId?: number|null }} actor
    */
   async createRent(data, actor) {
     const sellerId = actor.id;
@@ -218,6 +242,10 @@ class SalesService {
       throw httpError(400, 'Your account has no shop location. Contact admin.');
     }
 
+    const targetLocationId = isEmployee
+      ? actor.locationId
+      : await resolveBillingLocationId(actor, data.location_id);
+
     const customer = await this._ensureCustomer(
       data.customer_name,
       data.customer_number
@@ -225,21 +253,27 @@ class SalesService {
 
     const productUnit = await salesRepository.findAvailableProductUnit(
       data.serial_number,
-      isEmployee ? { locationId: actor.locationId } : { ownerId: sellerId }
+      targetLocationId != null ? { locationId: targetLocationId } : { ownerId: sellerId }
     );
     if (!productUnit) {
-      throw httpError(404, 'Serial is not available in your inventory.');
+      throw httpError(
+        404,
+        targetLocationId != null && !isEmployee
+          ? 'Serial is not available at the selected shop.'
+          : 'Serial is not available in your inventory.'
+      );
     }
 
     const rent = await salesRepository.createRentOut({
       productUnitId: productUnit.id,
       sellerId,
+      locationId: targetLocationId,
       ownerId: productUnit.ownerId,
       customerId: customer.id,
       serialNumber: productUnit.serialNumber,
       deposit,
       paymentMode: data.payment_mode || 'CASH',
-      claimByLocationId: isEmployee ? actor.locationId : null,
+      claimByLocationId: targetLocationId,
     });
 
     return {
@@ -303,8 +337,11 @@ class SalesService {
       sales = await salesRepository.getAllSales();
     } else if (user.role === ROLES.ADMIN) {
       const scope = resolveAdminShopScope(user);
-      const sellerIds = await resolveShopSellerIds(prisma, scope);
-      sales = await salesRepository.getSalesBySellerIds(sellerIds || []);
+      const [sellerIds, locationIds] = await Promise.all([
+        resolveShopSellerIds(prisma, scope),
+        resolveShopLocationIds(prisma, scope),
+      ]);
+      sales = await salesRepository.getSalesBySellerIds(sellerIds || [], locationIds || []);
     } else {
       sales = await salesRepository.getSalesBySeller(user.id);
     }
@@ -313,7 +350,7 @@ class SalesService {
 
   /**
    * Get sale details by transaction ID.
-   * SA: any. Shop Admin: shop sellers + self. Seller: own only.
+   * SA: any. Shop Admin: shop sellers + self + bills at in-scope location. Seller: own only.
    */
   async getSaleById(transactionId, user) {
     const sale = await salesRepository.findSaleById(transactionId);
@@ -323,14 +360,18 @@ class SalesService {
     let inShop = false;
     if (user?.role === ROLES.ADMIN) {
       const scope = resolveAdminShopScope(user);
-      const sellerIds = await resolveShopSellerIds(prisma, scope);
-      inShop = (sellerIds || []).some((id) => Number(id) === Number(sale.sellerId));
+      if (sale.location && isLocationInShopScope(sale.location, scope)) {
+        inShop = true;
+      } else {
+        const sellerIds = await resolveShopSellerIds(prisma, scope);
+        inShop = (sellerIds || []).some((id) => Number(id) === Number(sale.sellerId));
+      }
     }
     assertAccess(user, {
       kind: 'sale',
       sellerId: sale.sellerId,
       inShop,
-      locationId: sale.seller?.locationId ?? null,
+      locationId: sale.locationId ?? sale.seller?.locationId ?? null,
     });
     return this._formatSale(sale);
   }
@@ -343,14 +384,18 @@ class SalesService {
     let inShop = false;
     if (user?.role === ROLES.ADMIN) {
       const scope = resolveAdminShopScope(user);
-      const sellerIds = await resolveShopSellerIds(prisma, scope);
-      inShop = (sellerIds || []).some((id) => Number(id) === Number(sale.sellerId));
+      if (sale.location && isLocationInShopScope(sale.location, scope)) {
+        inShop = true;
+      } else {
+        const sellerIds = await resolveShopSellerIds(prisma, scope);
+        inShop = (sellerIds || []).some((id) => Number(id) === Number(sale.sellerId));
+      }
     }
     assertAccess(user, {
       kind: 'sale',
       sellerId: sale.sellerId,
       inShop,
-      locationId: sale.seller?.locationId ?? null,
+      locationId: sale.locationId ?? sale.seller?.locationId ?? null,
     });
 
     await salesRepository.addSalePayment(sale.id, Number(data.amount));
@@ -473,6 +518,7 @@ class SalesService {
             shop_name: sale.seller.shopName,
           }
         : null,
+      location: this._formatLocation(sale.location),
       customer: sale.customer
         ? {
             name: sale.customer.name,
@@ -533,6 +579,7 @@ class SalesService {
             shop_name: bill.seller.shopName,
           }
         : null,
+      location: this._formatLocation(bill.location),
       customer: bill.customer
         ? {
             id: Number(bill.customer.id),
@@ -558,6 +605,7 @@ class SalesService {
             shop_name: rent.seller.shopName,
           }
         : null,
+      location: this._formatLocation(rent.location),
       customer: rent.customer
         ? {
             id: Number(rent.customer.id),
@@ -623,8 +671,12 @@ class SalesService {
 
     const scope = resolveAdminShopScope(user || {});
     if (scope?.kind === 'shop') {
-      const sellerIds = await resolveShopSellerIds(prisma, scope);
+      const [sellerIds, locationIds] = await Promise.all([
+        resolveShopSellerIds(prisma, scope),
+        resolveShopLocationIds(prisma, scope),
+      ]);
       filters.sellerIds = sellerIds || [];
+      filters.locationIds = locationIds || [];
       if (filters.sellerId != null) {
         const allowed = (sellerIds || []).some(
           (id) => Number(id) === Number(filters.sellerId)

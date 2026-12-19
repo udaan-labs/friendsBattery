@@ -66,9 +66,13 @@ class SellerSalesRepository {
     return _mapSale(d);
   }
 
-  Future<ScanForSaleResult> scanForSale(String serialNumber) async {
+  Future<ScanForSaleResult> scanForSale(
+    String serialNumber, {
+    int? locationId,
+  }) async {
     final response = await _inventory.apiInventoryScanForSaleGet(
       serialNumber: serialNumber,
+      locationId: locationId,
     );
     final d = response.data?.data;
     if (d == null) {
@@ -89,6 +93,7 @@ class SellerSalesRepository {
     String paymentMode = 'CASH',
     num? amountPaid,
     String? scrapSerial,
+    int? locationId,
   }) async {
     final body = CreateSaleRequest((b) {
       b.productNameId = productNameId;
@@ -108,6 +113,9 @@ class SellerSalesRepository {
       if (scrapSerial != null && scrapSerial.isNotEmpty) {
         b.scrapSerial = scrapSerial;
       }
+      if (locationId != null) {
+        b.locationId = locationId;
+      }
     });
 
     final response = await _sales.apiSalesPost(createSaleRequest: body);
@@ -122,6 +130,7 @@ class SellerSalesRepository {
     String? vehicleNumber,
     String? place,
     String paymentMode = 'CASH',
+    int? locationId,
   }) async {
     final body = CreateServiceBillRequest((b) {
       b.serviceType =
@@ -136,6 +145,9 @@ class SellerSalesRepository {
         b.place = place;
       }
       b.paymentMode = CreateServiceBillRequestPaymentModeEnum.valueOf(paymentMode);
+      if (locationId != null) {
+        b.locationId = locationId;
+      }
     });
 
     final response =
@@ -149,6 +161,7 @@ class SellerSalesRepository {
     required String customerNumber,
     required num deposit,
     String paymentMode = 'CASH',
+    int? locationId,
   }) async {
     final body = CreateRentRequest((b) {
       b.serialNumber = serialNumber;
@@ -156,6 +169,9 @@ class SellerSalesRepository {
       b.customerNumber = customerNumber;
       b.deposit = deposit;
       b.paymentMode = CreateRentRequestPaymentModeEnum.valueOf(paymentMode);
+      if (locationId != null) {
+        b.locationId = locationId;
+      }
     });
     final response = await _sales.apiSalesRentPost(createRentRequest: body);
     final d = response.data?.data;

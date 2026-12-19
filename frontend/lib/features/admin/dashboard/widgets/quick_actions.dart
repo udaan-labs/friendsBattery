@@ -57,26 +57,26 @@ class QuickActions extends ConsumerWidget {
         icon: Icons.people_outline_rounded,
         route: '/admin/sellers',
       ),
-      if (!isSuperAdmin) ...[
-        _ActionItemData(
-          title: 'Create Bill',
-          subtitle: 'Sell from admin stock',
-          icon: Icons.receipt_long_outlined,
-          route: '/admin/create-bill',
-        ),
-        _ActionItemData(
-          title: 'Service Bill',
-          subtitle: 'Check, charge, jumpstart…',
-          icon: Icons.build_circle_outlined,
-          route: '/admin/service-bill',
-        ),
-        _ActionItemData(
-          title: 'Battery Rent',
-          subtitle: 'Deposit out · fee + refund in',
-          icon: Icons.battery_charging_full,
-          route: '/admin/battery-rent',
-        ),
-      ],
+      _ActionItemData(
+        title: 'Create Bill',
+        subtitle: isSuperAdmin
+            ? 'Bill for any shop stock'
+            : 'Sell from your or shop stock',
+        icon: Icons.receipt_long_outlined,
+        route: '/admin/create-bill',
+      ),
+      _ActionItemData(
+        title: 'Service Bill',
+        subtitle: 'Check, charge, jumpstart…',
+        icon: Icons.build_circle_outlined,
+        route: '/admin/service-bill',
+      ),
+      _ActionItemData(
+        title: 'Battery Rent',
+        subtitle: 'Deposit out · fee + refund in',
+        icon: Icons.battery_charging_full,
+        route: '/admin/battery-rent',
+      ),
       _ActionItemData(
         title: 'Checked-in staff',
         subtitle: 'Live GPS at check-in',

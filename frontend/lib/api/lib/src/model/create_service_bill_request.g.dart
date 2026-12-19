@@ -186,6 +186,8 @@ class _$CreateServiceBillRequest extends CreateServiceBillRequest {
   final String? place;
   @override
   final CreateServiceBillRequestPaymentModeEnum? paymentMode;
+  @override
+  final int? locationId;
 
   factory _$CreateServiceBillRequest([
     void Function(CreateServiceBillRequestBuilder)? updates,
@@ -199,6 +201,7 @@ class _$CreateServiceBillRequest extends CreateServiceBillRequest {
     this.vehicleNumber,
     this.place,
     this.paymentMode,
+    this.locationId,
   }) : super._();
   @override
   CreateServiceBillRequest rebuild(
@@ -219,7 +222,8 @@ class _$CreateServiceBillRequest extends CreateServiceBillRequest {
         customerNumber == other.customerNumber &&
         vehicleNumber == other.vehicleNumber &&
         place == other.place &&
-        paymentMode == other.paymentMode;
+        paymentMode == other.paymentMode &&
+        locationId == other.locationId;
   }
 
   @override
@@ -232,6 +236,7 @@ class _$CreateServiceBillRequest extends CreateServiceBillRequest {
     _$hash = $jc(_$hash, vehicleNumber.hashCode);
     _$hash = $jc(_$hash, place.hashCode);
     _$hash = $jc(_$hash, paymentMode.hashCode);
+    _$hash = $jc(_$hash, locationId.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -245,7 +250,8 @@ class _$CreateServiceBillRequest extends CreateServiceBillRequest {
           ..add('customerNumber', customerNumber)
           ..add('vehicleNumber', vehicleNumber)
           ..add('place', place)
-          ..add('paymentMode', paymentMode))
+          ..add('paymentMode', paymentMode)
+          ..add('locationId', locationId))
         .toString();
   }
 }
@@ -289,6 +295,10 @@ class CreateServiceBillRequestBuilder
   set paymentMode(CreateServiceBillRequestPaymentModeEnum? paymentMode) =>
       _$this._paymentMode = paymentMode;
 
+  int? _locationId;
+  int? get locationId => _$this._locationId;
+  set locationId(int? locationId) => _$this._locationId = locationId;
+
   CreateServiceBillRequestBuilder() {
     CreateServiceBillRequest._defaults(this);
   }
@@ -303,6 +313,7 @@ class CreateServiceBillRequestBuilder
       _vehicleNumber = $v.vehicleNumber;
       _place = $v.place;
       _paymentMode = $v.paymentMode;
+      _locationId = $v.locationId;
       _$v = null;
     }
     return this;
@@ -348,6 +359,7 @@ class CreateServiceBillRequestBuilder
           vehicleNumber: vehicleNumber,
           place: place,
           paymentMode: paymentMode,
+          locationId: locationId,
         );
     replace(_$result);
     return _$result;

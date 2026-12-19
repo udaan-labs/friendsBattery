@@ -14,12 +14,8 @@ class SalesController {
    */
   async createSale(req, res) {
     try {
-      // Never trust client seller/owner/location — always req.user
-      const result = await salesService.createSale(req.body, {
-        id: req.user.id,
-        role: req.user.role,
-        locationId: req.user.locationId ?? null,
-      });
+      // Never trust client seller/owner — always req.user. SA/Admin may pick an in-scope location_id.
+      const result = await salesService.createSale(req.body, req.user);
 
       return successResponse(res, 201, 'Sale transaction created successfully', result);
     } catch (error) {
@@ -32,9 +28,7 @@ class SalesController {
    */
   async createServiceBill(req, res) {
     try {
-      const result = await salesService.createServiceBill(req.body, {
-        id: req.user.id,
-      });
+      const result = await salesService.createServiceBill(req.body, req.user);
       return successResponse(res, 201, 'Service bill created successfully', result);
     } catch (error) {
       return handleRouteError(res, error, 'Create Service Bill Error:');
@@ -43,11 +37,7 @@ class SalesController {
 
   async createRent(req, res) {
     try {
-      const result = await salesService.createRent(req.body, {
-        id: req.user.id,
-        role: req.user.role,
-        locationId: req.user.locationId ?? null,
-      });
+      const result = await salesService.createRent(req.body, req.user);
       return successResponse(res, 201, 'Battery rented out successfully', result);
     } catch (error) {
       return handleRouteError(res, error, 'Create Rent Error:');
@@ -56,11 +46,7 @@ class SalesController {
 
   async returnRent(req, res) {
     try {
-      const result = await salesService.returnRent(req.body, {
-        id: req.user.id,
-        role: req.user.role,
-        locationId: req.user.locationId ?? null,
-      });
+      const result = await salesService.returnRent(req.body, req.user);
       return successResponse(res, 200, 'Battery rent returned successfully', result);
     } catch (error) {
       return handleRouteError(res, error, 'Return Rent Error:');

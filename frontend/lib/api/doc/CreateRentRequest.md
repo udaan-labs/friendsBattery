@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **customerNumber** | **String** |  | 
 **deposit** | **num** |  | 
 **paymentMode** | **String** |  | [optional] [default to 'CASH']
+**locationId** | **int** | SA/Admin only: rent unit from this in-scope shop/warehouse. Ignored for Seller/Employee. | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

@@ -9,7 +9,8 @@ const {
   getProductDetailsSchema,
   getAvailableSerialsSchema,
   getInventoryDetailsSchema,
-  removeUnitSchema
+  removeUnitSchema,
+  scanForSaleSchema
 } = require('./inventory.validation');
 const { authenticate } = require('../../shared/middleware/auth.middleware');
 const {
@@ -251,7 +252,7 @@ router.get(
  * @swagger
  * /api/inventory/scan-for-sale:
  *   get:
- *     summary: Scan serial for sale (owner stock; EMPLOYEE = location stock)
+ *     summary: Scan serial for sale (owner stock; EMPLOYEE = location stock; SA/Admin optional location_id)
  *     tags: [Inventory]
  *     security:
  *       - bearerAuth: []
@@ -261,6 +262,11 @@ router.get(
  *         required: true
  *         schema:
  *           type: string
+ *       - in: query
+ *         name: location_id
+ *         description: SA/Admin only. Scan available unit at this shop or warehouse.
+ *         schema:
+ *           type: integer
  *     responses:
  *       200:
  *         description: Product found successfully
@@ -269,7 +275,9 @@ router.get(
  *             schema:
  *               $ref: '#/components/schemas/ScanForSaleResponse'
  *       400:
- *         description: Employee has no shop location
+ *         description: Employee has no shop location or location inactive
+ *       403:
+ *         description: Location outside admin scope
  *       404:
  *         description: Product not found in available inventory
  */
@@ -277,6 +285,7 @@ router.get(
   '/scan-for-sale',
   authenticate,
   requireAdminOrSellerOrEmployee,
+  validateRequest(scanForSaleSchema),
   inventoryController.scanForSale.bind(inventoryController)
 );
 

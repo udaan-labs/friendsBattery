@@ -109,6 +109,15 @@ const getInventoryDetailsSchema = z.object({
   })
 });
 
+// Schema for GET /inventory/scan-for-sale
+const scanForSaleSchema = z.object({
+  query: z.object({
+    serial_number: z.string().trim().min(1, { message: 'Serial number is required' }),
+    /** SA/Admin only: scan available unit at this shop/warehouse. Seller/Employee: ignored. */
+    location_id: z.string().regex(/^\d+$/).transform(Number).optional(),
+  }),
+});
+
 module.exports = {
   getInventorySchema,
   getInventoryItemSchema,
@@ -117,5 +126,6 @@ module.exports = {
   getProductDetailsSchema,
   getAvailableSerialsSchema,
   getInventoryDetailsSchema,
-  removeUnitSchema
+  removeUnitSchema,
+  scanForSaleSchema,
 };

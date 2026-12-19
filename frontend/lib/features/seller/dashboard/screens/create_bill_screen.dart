@@ -11,10 +11,13 @@ import '../../../../shared/widgets/scanner_screen.dart';
 import '../../../../shared/providers/auth_provider.dart';
 import '../../sales/providers/seller_sales_provider.dart';
 import '../models/sale_success_data.dart';
+import '../widgets/bill_location_picker.dart';
 import '../widgets/bill_payment_mode_picker.dart';
 
 class CreateBillScreen extends ConsumerStatefulWidget {
-  const CreateBillScreen({super.key});
+  const CreateBillScreen({super.key, this.initialLocationId});
+
+  final int? initialLocationId;
 
   @override
   ConsumerState<CreateBillScreen> createState() => _CreateBillScreenState();
@@ -33,6 +36,7 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
   /// NORMAL | SCRAP | MECHANIC
   String _saleType = 'NORMAL';
   String _paymentMode = 'CASH';
+  int? _locationId;
 
   bool _isFetchingDetails = false;
   bool _isSubmitting = false;
@@ -53,6 +57,7 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
   @override
   void initState() {
     super.initState();
+    _locationId = widget.initialLocationId;
     _sellPriceController.addListener(() {
       final val = num.tryParse(_sellPriceController.text);
       setState(() {
@@ -103,7 +108,7 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
     try {
       final data = await ref
           .read(sellerSalesRepositoryProvider)
-          .scanForSale(serial.trim());
+          .scanForSale(serial.trim(), locationId: _locationId);
       setState(() {
         _productId = data.productId;
         _selectedProductNameId = data.productNameId?.toString();
@@ -178,6 +183,7 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
             paymentMode: _paymentMode,
             amountPaid: _paymentMode == 'CREDIT' ? creditPaid : null,
             scrapSerial: _saleType == 'SCRAP' ? scrapRaw : null,
+            locationId: _locationId,
           );
 
       if (mounted) {
@@ -189,11 +195,13 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
           UserRole.employee => '/employee/sale-success',
           _ => '/seller/sale-success',
         };
-        final sellerLabel = switch (role) {
-          UserRole.admin || UserRole.superAdmin => 'Friends Battery Admin',
-          UserRole.employee => 'Friends Battery Employee',
-          _ => 'Friends Battery Seller',
-        };
+        final shopLabel = resolveSelectedLocationName(ref, _locationId);
+        final sellerLabel = shopLabel ??
+            switch (role) {
+              UserRole.admin || UserRole.superAdmin => 'Friends Battery Admin',
+              UserRole.employee => 'Friends Battery Employee',
+              _ => 'Friends Battery Seller',
+            };
         context.go(
           successPath,
           extra: SaleSuccessData(
@@ -321,6 +329,22 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            BillLocationPicker(
+                              selectedLocationId: _locationId,
+                              onChanged: (nextId) {
+                                if (nextId == _locationId) return;
+                                setState(() {
+                                  _locationId = nextId;
+                                  _productId = null;
+                                  _selectedProductNameId = null;
+                                  _selectedProductModelId = null;
+                                  _selectedProductName = null;
+                                  _selectedProductModel = null;
+                                  _fetchedSerialNumber = null;
+                                  _minPrice = null;
+                                });
+                              },
+                            ),
                             // Serial Number First
                             const Text(
                               'Serial Number',

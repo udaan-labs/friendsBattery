@@ -152,6 +152,7 @@ import 'package:friends_battery_api/src/model/sale_customer.dart';
 import 'package:friends_battery_api/src/model/sale_detail_response.dart';
 import 'package:friends_battery_api/src/model/sale_history_page.dart';
 import 'package:friends_battery_api/src/model/sale_history_response.dart';
+import 'package:friends_battery_api/src/model/sale_location.dart';
 import 'package:friends_battery_api/src/model/sale_product.dart';
 import 'package:friends_battery_api/src/model/sale_record.dart';
 import 'package:friends_battery_api/src/model/sale_seller.dart';
@@ -333,6 +334,7 @@ part 'serializers.g.dart';
   SaleDetailResponse,
   SaleHistoryPage,
   SaleHistoryResponse,
+  SaleLocation,
   SaleProduct,
   SaleRecord,
   SaleSeller,

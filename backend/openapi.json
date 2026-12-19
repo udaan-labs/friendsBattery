@@ -968,6 +968,11 @@
           "amount_paid": {
             "type": "number",
             "description": "Paid now when payment_mode is CREDIT (0..sell_price). Ignored for CASH/ONLINE."
+          },
+          "location_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "SA/Admin only: create bill for this in-scope shop/warehouse using its stock. Ignored for Seller/Employee."
           }
         }
       },
@@ -1050,6 +1055,11 @@
               "CREDIT"
             ],
             "default": "CASH"
+          },
+          "location_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "SA/Admin only: attribute service bill to this in-scope shop/warehouse. Ignored for Seller/Employee."
           }
         }
       },
@@ -1105,6 +1115,11 @@
               "CREDIT"
             ],
             "default": "CASH"
+          },
+          "location_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "SA/Admin only: rent unit from this in-scope shop/warehouse. Ignored for Seller/Employee."
           }
         }
       },
@@ -1223,6 +1238,27 @@
           }
         }
       },
+      "SaleLocation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SHOP",
+              "WAREHOUSE"
+            ]
+          }
+        }
+      },
       "SaleProduct": {
         "type": "object",
         "properties": {
@@ -1315,6 +1351,10 @@
           },
           "seller": {
             "$ref": "#/components/schemas/SaleSeller"
+          },
+          "location": {
+            "$ref": "#/components/schemas/SaleLocation",
+            "nullable": true
           },
           "product": {
             "$ref": "#/components/schemas/SaleProduct"
@@ -1465,6 +1505,10 @@
           },
           "seller": {
             "$ref": "#/components/schemas/SaleSeller"
+          },
+          "location": {
+            "$ref": "#/components/schemas/SaleLocation",
+            "nullable": true
           },
           "customer": {
             "$ref": "#/components/schemas/SaleCustomer"
@@ -5993,7 +6037,7 @@
     },
     "/api/inventory/scan-for-sale": {
       "get": {
-        "summary": "Scan serial for sale (owner stock; EMPLOYEE = location stock)",
+        "summary": "Scan serial for sale (owner stock; EMPLOYEE = location stock; SA/Admin optional location_id)",
         "tags": [
           "Inventory"
         ],
@@ -6010,6 +6054,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "location_id",
+            "description": "SA/Admin only. Scan available unit at this shop or warehouse.",
+            "schema": {
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -6024,7 +6076,10 @@
             }
           },
           "400": {
-            "description": "Employee has no shop location"
+            "description": "Employee has no shop location or location inactive"
+          },
+          "403": {
+            "description": "Location outside admin scope"
           },
           "404": {
             "description": "Product not found in available inventory"

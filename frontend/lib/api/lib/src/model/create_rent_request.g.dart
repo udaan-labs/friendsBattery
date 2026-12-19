@@ -90,6 +90,8 @@ class _$CreateRentRequest extends CreateRentRequest {
   final num deposit;
   @override
   final CreateRentRequestPaymentModeEnum? paymentMode;
+  @override
+  final int? locationId;
 
   factory _$CreateRentRequest([
     void Function(CreateRentRequestBuilder)? updates,
@@ -101,6 +103,7 @@ class _$CreateRentRequest extends CreateRentRequest {
     required this.customerNumber,
     required this.deposit,
     this.paymentMode,
+    this.locationId,
   }) : super._();
   @override
   CreateRentRequest rebuild(void Function(CreateRentRequestBuilder) updates) =>
@@ -118,7 +121,8 @@ class _$CreateRentRequest extends CreateRentRequest {
         customerName == other.customerName &&
         customerNumber == other.customerNumber &&
         deposit == other.deposit &&
-        paymentMode == other.paymentMode;
+        paymentMode == other.paymentMode &&
+        locationId == other.locationId;
   }
 
   @override
@@ -129,6 +133,7 @@ class _$CreateRentRequest extends CreateRentRequest {
     _$hash = $jc(_$hash, customerNumber.hashCode);
     _$hash = $jc(_$hash, deposit.hashCode);
     _$hash = $jc(_$hash, paymentMode.hashCode);
+    _$hash = $jc(_$hash, locationId.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -140,7 +145,8 @@ class _$CreateRentRequest extends CreateRentRequest {
           ..add('customerName', customerName)
           ..add('customerNumber', customerNumber)
           ..add('deposit', deposit)
-          ..add('paymentMode', paymentMode))
+          ..add('paymentMode', paymentMode)
+          ..add('locationId', locationId))
         .toString();
   }
 }
@@ -171,6 +177,10 @@ class CreateRentRequestBuilder
   set paymentMode(CreateRentRequestPaymentModeEnum? paymentMode) =>
       _$this._paymentMode = paymentMode;
 
+  int? _locationId;
+  int? get locationId => _$this._locationId;
+  set locationId(int? locationId) => _$this._locationId = locationId;
+
   CreateRentRequestBuilder() {
     CreateRentRequest._defaults(this);
   }
@@ -183,6 +193,7 @@ class CreateRentRequestBuilder
       _customerNumber = $v.customerNumber;
       _deposit = $v.deposit;
       _paymentMode = $v.paymentMode;
+      _locationId = $v.locationId;
       _$v = null;
     }
     return this;
@@ -226,6 +237,7 @@ class CreateRentRequestBuilder
             'deposit',
           ),
           paymentMode: paymentMode,
+          locationId: locationId,
         );
     replace(_$result);
     return _$result;

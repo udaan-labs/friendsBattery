@@ -47,6 +47,49 @@ class ShopDetailBody extends ConsumerWidget {
             staffLocation: staffAsync.valueOrNull?.location,
             cached: cached,
           ),
+          if (isAdmin) ...[
+            const SizedBox(height: 12),
+            Card(
+              elevation: 0,
+              color: Theme.of(context).colorScheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () => context.push(
+                        '/admin/create-bill?locationId=$locationId',
+                      ),
+                      icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                      label: const Text('Create Bill'),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => context.push(
+                        '/admin/service-bill?locationId=$locationId',
+                      ),
+                      icon: const Icon(Icons.build_circle_outlined, size: 18),
+                      label: const Text('Service Bill'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(
+                        '/admin/battery-rent?locationId=$locationId',
+                      ),
+                      icon: const Icon(Icons.battery_charging_full, size: 18),
+                      label: const Text('Battery Rent'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           staffAsync.when(
             loading: () => const Padding(

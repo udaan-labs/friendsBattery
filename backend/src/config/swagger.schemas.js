@@ -472,6 +472,11 @@ module.exports = {
         type: 'number',
         description: 'Paid now when payment_mode is CREDIT (0..sell_price). Ignored for CASH/ONLINE.',
       },
+      location_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'SA/Admin only: create bill for this in-scope shop/warehouse using its stock. Ignored for Seller/Employee.',
+      },
     }
   },
   PayCreditRequest: {
@@ -523,6 +528,11 @@ module.exports = {
         enum: ['CASH', 'ONLINE', 'CREDIT'],
         default: 'CASH',
       },
+      location_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'SA/Admin only: attribute service bill to this in-scope shop/warehouse. Ignored for Seller/Employee.',
+      },
     },
   },
   CreateServiceBillResult: {
@@ -551,6 +561,11 @@ module.exports = {
         type: 'string',
         enum: ['CASH', 'ONLINE', 'CREDIT'],
         default: 'CASH',
+      },
+      location_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'SA/Admin only: rent unit from this in-scope shop/warehouse. Ignored for Seller/Employee.',
       },
     },
   },
@@ -618,6 +633,15 @@ module.exports = {
       shop_name: { type: 'string' }
     }
   },
+  SaleLocation: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      name: { type: 'string' },
+      code: { type: 'string' },
+      type: { type: 'string', enum: ['SHOP', 'WAREHOUSE'] }
+    }
+  },
   SaleProduct: {
     type: 'object',
     properties: {
@@ -648,6 +672,7 @@ module.exports = {
       quantity: { type: 'integer' },
       customer: { $ref: '#/components/schemas/SaleCustomer' },
       seller: { $ref: '#/components/schemas/SaleSeller' },
+      location: { $ref: '#/components/schemas/SaleLocation', nullable: true },
       product: { $ref: '#/components/schemas/SaleProduct' }
     }
   },
@@ -709,6 +734,7 @@ module.exports = {
       deposit: { type: 'number', nullable: true },
       place: { type: 'string', nullable: true },
       seller: { $ref: '#/components/schemas/SaleSeller' },
+      location: { $ref: '#/components/schemas/SaleLocation', nullable: true },
       customer: { $ref: '#/components/schemas/SaleCustomer' },
       product: { $ref: '#/components/schemas/SaleProduct' },
       shipment: { $ref: '#/components/schemas/AdminSaleShipment', nullable: true }

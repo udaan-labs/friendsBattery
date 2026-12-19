@@ -191,6 +191,8 @@ class _$AdminSaleRecord extends AdminSaleRecord {
   @override
   final SaleSeller? seller;
   @override
+  final SaleLocation? location;
+  @override
   final SaleCustomer? customer;
   @override
   final SaleProduct? product;
@@ -217,6 +219,7 @@ class _$AdminSaleRecord extends AdminSaleRecord {
     this.deposit,
     this.place,
     this.seller,
+    this.location,
     this.customer,
     this.product,
     this.shipment,
@@ -248,6 +251,7 @@ class _$AdminSaleRecord extends AdminSaleRecord {
         deposit == other.deposit &&
         place == other.place &&
         seller == other.seller &&
+        location == other.location &&
         customer == other.customer &&
         product == other.product &&
         shipment == other.shipment;
@@ -272,6 +276,7 @@ class _$AdminSaleRecord extends AdminSaleRecord {
     _$hash = $jc(_$hash, deposit.hashCode);
     _$hash = $jc(_$hash, place.hashCode);
     _$hash = $jc(_$hash, seller.hashCode);
+    _$hash = $jc(_$hash, location.hashCode);
     _$hash = $jc(_$hash, customer.hashCode);
     _$hash = $jc(_$hash, product.hashCode);
     _$hash = $jc(_$hash, shipment.hashCode);
@@ -298,6 +303,7 @@ class _$AdminSaleRecord extends AdminSaleRecord {
           ..add('deposit', deposit)
           ..add('place', place)
           ..add('seller', seller)
+          ..add('location', location)
           ..add('customer', customer)
           ..add('product', product)
           ..add('shipment', shipment))
@@ -376,6 +382,11 @@ class AdminSaleRecordBuilder
   SaleSellerBuilder get seller => _$this._seller ??= SaleSellerBuilder();
   set seller(SaleSellerBuilder? seller) => _$this._seller = seller;
 
+  SaleLocationBuilder? _location;
+  SaleLocationBuilder get location =>
+      _$this._location ??= SaleLocationBuilder();
+  set location(SaleLocationBuilder? location) => _$this._location = location;
+
   SaleCustomerBuilder? _customer;
   SaleCustomerBuilder get customer =>
       _$this._customer ??= SaleCustomerBuilder();
@@ -414,6 +425,7 @@ class AdminSaleRecordBuilder
       _deposit = $v.deposit;
       _place = $v.place;
       _seller = $v.seller?.toBuilder();
+      _location = $v.location?.toBuilder();
       _customer = $v.customer?.toBuilder();
       _product = $v.product?.toBuilder();
       _shipment = $v.shipment?.toBuilder();
@@ -457,6 +469,7 @@ class AdminSaleRecordBuilder
             deposit: deposit,
             place: place,
             seller: _seller?.build(),
+            location: _location?.build(),
             customer: _customer?.build(),
             product: _product?.build(),
             shipment: _shipment?.build(),
@@ -466,6 +479,8 @@ class AdminSaleRecordBuilder
       try {
         _$failedField = 'seller';
         _seller?.build();
+        _$failedField = 'location';
+        _location?.build();
         _$failedField = 'customer';
         _customer?.build();
         _$failedField = 'product';

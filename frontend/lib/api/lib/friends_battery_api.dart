@@ -162,6 +162,7 @@ export 'package:friends_battery_api/src/model/sale_customer.dart';
 export 'package:friends_battery_api/src/model/sale_detail_response.dart';
 export 'package:friends_battery_api/src/model/sale_history_page.dart';
 export 'package:friends_battery_api/src/model/sale_history_response.dart';
+export 'package:friends_battery_api/src/model/sale_location.dart';
 export 'package:friends_battery_api/src/model/sale_product.dart';
 export 'package:friends_battery_api/src/model/sale_record.dart';
 export 'package:friends_battery_api/src/model/sale_seller.dart';

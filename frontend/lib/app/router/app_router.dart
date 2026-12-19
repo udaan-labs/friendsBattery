@@ -352,15 +352,27 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/admin/create-bill',
-            builder: (context, state) => const CreateBillScreen(),
+            builder: (context, state) => CreateBillScreen(
+              initialLocationId: int.tryParse(
+                state.uri.queryParameters['locationId'] ?? '',
+              ),
+            ),
           ),
           GoRoute(
             path: '/admin/service-bill',
-            builder: (context, state) => const CreateServiceBillScreen(),
+            builder: (context, state) => CreateServiceBillScreen(
+              initialLocationId: int.tryParse(
+                state.uri.queryParameters['locationId'] ?? '',
+              ),
+            ),
           ),
           GoRoute(
             path: '/admin/battery-rent',
-            builder: (context, state) => const BatteryRentScreen(),
+            builder: (context, state) => BatteryRentScreen(
+              initialLocationId: int.tryParse(
+                state.uri.queryParameters['locationId'] ?? '',
+              ),
+            ),
           ),
           GoRoute(
             path: '/admin/sale-success',

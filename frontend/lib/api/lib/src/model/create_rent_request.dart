@@ -17,6 +17,7 @@ part 'create_rent_request.g.dart';
 /// * [customerNumber] 
 /// * [deposit] 
 /// * [paymentMode] 
+/// * [locationId] - SA/Admin only: rent unit from this in-scope shop/warehouse. Ignored for Seller/Employee.
 @BuiltValue()
 abstract class CreateRentRequest implements Built<CreateRentRequest, CreateRentRequestBuilder> {
   @BuiltValueField(wireName: r'serial_number')
@@ -34,6 +35,10 @@ abstract class CreateRentRequest implements Built<CreateRentRequest, CreateRentR
   @BuiltValueField(wireName: r'payment_mode')
   CreateRentRequestPaymentModeEnum? get paymentMode;
   // enum paymentModeEnum {  CASH,  ONLINE,  CREDIT,  };
+
+  /// SA/Admin only: rent unit from this in-scope shop/warehouse. Ignored for Seller/Employee.
+  @BuiltValueField(wireName: r'location_id')
+  int? get locationId;
 
   CreateRentRequest._();
 
@@ -84,6 +89,13 @@ class _$CreateRentRequestSerializer implements PrimitiveSerializer<CreateRentReq
       yield serializers.serialize(
         object.paymentMode,
         specifiedType: const FullType(CreateRentRequestPaymentModeEnum),
+      );
+    }
+    if (object.locationId != null) {
+      yield r'location_id';
+      yield serializers.serialize(
+        object.locationId,
+        specifiedType: const FullType.nullable(int),
       );
     }
   }
@@ -143,6 +155,14 @@ class _$CreateRentRequestSerializer implements PrimitiveSerializer<CreateRentReq
             specifiedType: const FullType(CreateRentRequestPaymentModeEnum),
           ) as CreateRentRequestPaymentModeEnum;
           result.paymentMode = valueDes;
+          break;
+        case r'location_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.locationId = valueDes;
           break;
         default:
           unhandled.add(key);

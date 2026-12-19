@@ -175,6 +175,8 @@ Serializers _$serializers =
           ..add(SaleDetailResponse.serializer)
           ..add(SaleHistoryPage.serializer)
           ..add(SaleHistoryResponse.serializer)
+          ..add(SaleLocation.serializer)
+          ..add(SaleLocationTypeEnum.serializer)
           ..add(SaleProduct.serializer)
           ..add(SaleRecord.serializer)
           ..add(SaleRecordPaymentModeEnum.serializer)

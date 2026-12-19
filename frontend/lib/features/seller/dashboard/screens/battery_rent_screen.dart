@@ -9,11 +9,14 @@ import '../../../../shared/widgets/scanner_screen.dart';
 import '../../../../shared/widgets/snackbar_helper.dart';
 import '../../sales/providers/seller_sales_provider.dart';
 import '../models/sale_success_data.dart';
+import '../widgets/bill_location_picker.dart';
 import '../widgets/bill_payment_mode_picker.dart';
 
 /// Rent out with deposit, or return (fee from deposit → refund).
 class BatteryRentScreen extends ConsumerStatefulWidget {
-  const BatteryRentScreen({super.key});
+  const BatteryRentScreen({super.key, this.initialLocationId});
+
+  final int? initialLocationId;
 
   @override
   ConsumerState<BatteryRentScreen> createState() => _BatteryRentScreenState();
@@ -30,7 +33,14 @@ class _BatteryRentScreenState extends ConsumerState<BatteryRentScreen> {
   /// out | return
   String _mode = 'out';
   String _paymentMode = 'CASH';
+  int? _locationId;
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _locationId = widget.initialLocationId;
+  }
 
   @override
   void dispose() {
@@ -69,6 +79,7 @@ class _BatteryRentScreenState extends ConsumerState<BatteryRentScreen> {
           customerNumber: customerNumber,
           deposit: deposit,
           paymentMode: _paymentMode,
+          locationId: _locationId,
         );
         if (!mounted) return;
         DataSync.afterSaleMutation(ref);
@@ -131,11 +142,13 @@ class _BatteryRentScreenState extends ConsumerState<BatteryRentScreen> {
       UserRole.employee => '/employee/sale-success',
       _ => '/seller/sale-success',
     };
-    final sellerLabel = switch (role) {
-      UserRole.admin || UserRole.superAdmin => 'Friends Battery Admin',
-      UserRole.employee => 'Friends Battery Employee',
-      _ => 'Friends Battery Seller',
-    };
+    final shopLabel = resolveSelectedLocationName(ref, _locationId);
+    final sellerLabel = shopLabel ??
+        switch (role) {
+          UserRole.admin || UserRole.superAdmin => 'Friends Battery Admin',
+          UserRole.employee => 'Friends Battery Employee',
+          _ => 'Friends Battery Seller',
+        };
     context.go(
       successPath,
       extra: SaleSuccessData(
@@ -171,6 +184,11 @@ class _BatteryRentScreenState extends ConsumerState<BatteryRentScreen> {
                 onSelectionChanged: (s) => setState(() => _mode = s.first),
               ),
               const SizedBox(height: 16),
+              if (_mode == 'out')
+                BillLocationPicker(
+                  selectedLocationId: _locationId,
+                  onChanged: (nextId) => setState(() => _locationId = nextId),
+                ),
               TextFormField(
                 controller: _serialController,
                 decoration: InputDecoration(

@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **deposit** | **num** |  | [optional] 
 **place** | **String** |  | [optional] 
 **seller** | [**SaleSeller**](SaleSeller.md) |  | [optional] 
+**location** | [**SaleLocation**](SaleLocation.md) |  | [optional] 
 **customer** | [**SaleCustomer**](SaleCustomer.md) |  | [optional] 
 **product** | [**SaleProduct**](SaleProduct.md) |  | [optional] 
 **shipment** | [**AdminSaleShipment**](AdminSaleShipment.md) |  | [optional] 

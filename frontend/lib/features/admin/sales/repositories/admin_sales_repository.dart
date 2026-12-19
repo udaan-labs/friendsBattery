@@ -28,7 +28,7 @@ class AdminSalesRepository {
       place: s.place,
       sellerId: s.seller?.id ?? 0,
       userName: s.seller?.userName ?? 'Unknown',
-      shopName: s.seller?.shopName ?? 'Unknown',
+      shopName: s.location?.name ?? s.seller?.shopName ?? 'Unknown',
       customerName: s.customer?.name,
       customerPhone: s.customer?.phone,
       productGroup: null,

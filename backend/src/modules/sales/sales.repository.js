@@ -78,6 +78,9 @@ class SalesRepository {
           productUnitId: saleData.productUnitId,
           customerId: saleData.customerId,
           sellerId: BigInt(saleData.sellerId),
+          ...(saleData.locationId != null
+            ? { locationId: BigInt(saleData.locationId) }
+            : {}),
           sellPrice: saleData.sellPrice,
           serialNumber: saleData.serialNumber,
           vehicleNumber: saleData.vehicleNumber,
@@ -114,6 +117,7 @@ class SalesRepository {
     return prisma.serviceBill.create({
       data: {
         sellerId: BigInt(data.sellerId),
+        ...(data.locationId != null ? { locationId: BigInt(data.locationId) } : {}),
         customerId: data.customerId != null ? BigInt(data.customerId) : null,
         serviceType: data.serviceType,
         amount: data.amount,
@@ -149,6 +153,9 @@ class SalesRepository {
         data: {
           productUnitId: rentData.productUnitId,
           sellerId: BigInt(rentData.sellerId),
+          ...(rentData.locationId != null
+            ? { locationId: BigInt(rentData.locationId) }
+            : {}),
           customerId: rentData.customerId != null ? BigInt(rentData.customerId) : null,
           serialNumber: rentData.serialNumber,
           deposit: rentData.deposit,
@@ -164,6 +171,9 @@ class SalesRepository {
           fromUserId: ownerId,
           toUserId: ownerId,
           action: 'RENTED',
+          ...(rentData.claimByLocationId != null
+            ? { fromLocationId: BigInt(rentData.claimByLocationId) }
+            : {}),
         },
       });
 
@@ -228,7 +238,8 @@ class SalesRepository {
     return prisma.salesTransaction.findMany({
       include: {
         customer: true,
-        seller: { select: { id: true, userName: true, shopName: true } },
+        seller: { select: { id: true, userName: true, shopName: true, locationId: true } },
+        location: { select: { id: true, name: true, code: true, type: true, warehouseId: true } },
         product: {
           include: {
             productName: true,
@@ -248,7 +259,8 @@ class SalesRepository {
       where: { sellerId: BigInt(sellerId) },
       include: {
         customer: true,
-        seller: { select: { id: true, userName: true, shopName: true } },
+        seller: { select: { id: true, userName: true, shopName: true, locationId: true } },
+        location: { select: { id: true, name: true, code: true, type: true, warehouseId: true } },
         product: {
           include: {
             productName: true,
@@ -261,16 +273,25 @@ class SalesRepository {
   }
 
   /**
-   * Fetch sales for multiple sellers (shop Admin scope).
+   * Fetch sales for multiple sellers / locations (shop Admin scope).
    * @param {bigint[]|number[]} sellerIds
+   * @param {bigint[]|number[]} [locationIds]
    */
-  async getSalesBySellerIds(sellerIds) {
-    if (!sellerIds || sellerIds.length === 0) return [];
+  async getSalesBySellerIds(sellerIds, locationIds = []) {
+    const or = [];
+    if (sellerIds && sellerIds.length > 0) {
+      or.push({ sellerId: { in: sellerIds.map((id) => BigInt(id)) } });
+    }
+    if (locationIds && locationIds.length > 0) {
+      or.push({ locationId: { in: locationIds.map((id) => BigInt(id)) } });
+    }
+    if (or.length === 0) return [];
     return prisma.salesTransaction.findMany({
-      where: { sellerId: { in: sellerIds.map((id) => BigInt(id)) } },
+      where: or.length === 1 ? or[0] : { OR: or },
       include: {
         customer: true,
-        seller: { select: { id: true, userName: true, shopName: true } },
+        seller: { select: { id: true, userName: true, shopName: true, locationId: true } },
+        location: { select: { id: true, name: true, code: true, type: true, warehouseId: true } },
         product: {
           include: {
             productName: true,
@@ -291,6 +312,7 @@ class SalesRepository {
       include: {
         customer: true,
         seller: { select: { id: true, userName: true, shopName: true, locationId: true } },
+        location: { select: { id: true, name: true, code: true, type: true, warehouseId: true } },
         product: {
           include: {
             productName: true,
@@ -360,7 +382,13 @@ class SalesRepository {
 
     let sellerScope;
     if (locationId != null) {
-      sellerScope = { seller: { locationId: BigInt(locationId) } };
+      const locBig = BigInt(locationId);
+      sellerScope = {
+        OR: [
+          { locationId: locBig },
+          { locationId: null, seller: { locationId: locBig } },
+        ],
+      };
     } else if (peerParentId != null) {
       const selfId = BigInt(includeSellerId ?? sellerId);
       sellerScope = {
@@ -409,6 +437,7 @@ class SalesRepository {
       include: {
         customer: true,
         seller: { select: { id: true, userName: true, shopName: true } },
+        location: { select: { id: true, name: true, code: true, type: true } },
         product: {
           include: {
             productName: true,
@@ -499,6 +528,11 @@ class SalesRepository {
           },
         },
         {
+          location: {
+            name: { contains: cleanSearch, mode: 'insensitive' },
+          },
+        },
+        {
           product: {
             productName: {
               name: { contains: cleanSearch, mode: 'insensitive' },
@@ -540,6 +574,9 @@ class SalesRepository {
         seller: {
           select: { id: true, userName: true, shopName: true },
         },
+        location: {
+          select: { id: true, name: true, code: true, type: true },
+        },
         product: {
           include: {
             productName: true,
@@ -574,37 +611,51 @@ class SalesRepository {
   /**
    * Fetch Service Bills for Admin history
    */
+  /**
+   * Build seller/location scope filter inside `AND` so it never collides with `OR` search clauses.
+   */
   _sellerScopeWhere(filters) {
-    const { sellerId, sellerIds, locationId, peerParentId, includeSellerId } = filters || {};
-    const where = {};
+    const { sellerId, sellerIds, locationId, locationIds, peerParentId, includeSellerId } =
+      filters || {};
+    const and = [];
+
     if (peerParentId != null) {
       const selfId = BigInt(includeSellerId ?? sellerId);
-      where.seller = {
-        OR: [
-          { id: selfId },
-          {
-            parentId: BigInt(peerParentId),
-            role: { in: ['SELLER', 'EMPLOYEE'] },
-          },
-        ],
-      };
-      if (locationId) {
-        where.seller = {
-          AND: [where.seller, { locationId: BigInt(locationId) }],
-        };
-      }
-      return where;
-    }
-    if (sellerId) {
-      where.sellerId = BigInt(sellerId);
+      and.push({
+        seller: {
+          OR: [
+            { id: selfId },
+            {
+              parentId: BigInt(peerParentId),
+              role: { in: ['SELLER', 'EMPLOYEE'] },
+            },
+          ],
+        },
+      });
+    } else if (sellerId) {
+      and.push({ sellerId: BigInt(sellerId) });
     } else if (sellerIds && Array.isArray(sellerIds)) {
-      where.sellerId = { in: sellerIds.map((id) => BigInt(id)) };
+      const scopeOr = [{ sellerId: { in: sellerIds.map((id) => BigInt(id)) } }];
+      if (locationIds && Array.isArray(locationIds) && locationIds.length > 0) {
+        scopeOr.push({ locationId: { in: locationIds.map((id) => BigInt(id)) } });
+      }
+      and.push(scopeOr.length === 1 ? scopeOr[0] : { OR: scopeOr });
     }
-    // Optional location filter must AND with shop seller scope — never replace it.
+
+    // Explicit location filter matches either bill.locationId or legacy null -> seller.locationId.
     if (locationId) {
-      where.seller = { ...(where.seller || {}), locationId: BigInt(locationId) };
+      const locBig = BigInt(locationId);
+      and.push({
+        OR: [
+          { locationId: locBig },
+          { locationId: null, seller: { locationId: locBig } },
+        ],
+      });
     }
-    return where;
+
+    if (and.length === 0) return {};
+    if (and.length === 1) return and[0].OR ? { AND: and } : and[0];
+    return { AND: and };
   }
 
   /**
@@ -624,6 +675,7 @@ class SalesRepository {
         { customer: { name: { contains: clean, mode: 'insensitive' } } },
         { seller: { userName: { contains: clean, mode: 'insensitive' } } },
         { seller: { shopName: { contains: clean, mode: 'insensitive' } } },
+        { location: { name: { contains: clean, mode: 'insensitive' } } },
         { vehicleNumber: { contains: clean, mode: 'insensitive' } },
         { place: { contains: clean, mode: 'insensitive' } },
       ];
@@ -633,6 +685,7 @@ class SalesRepository {
       include: {
         customer: true,
         seller: { select: { id: true, userName: true, shopName: true } },
+        location: { select: { id: true, name: true, code: true, type: true } },
       },
       orderBy: { createdAt: 'desc' },
       take,
@@ -645,7 +698,7 @@ class SalesRepository {
   async getAdminBatteryRents(filters, take = 100) {
     const where = this._sellerScopeWhere(filters);
     if (filters.paymentMode) where.paymentMode = filters.paymentMode;
-    const and = [];
+    const and = Array.isArray(where.AND) ? [...where.AND] : [];
     if (filters.fromDate || filters.toDate) {
       const range = {};
       if (filters.fromDate) range.gte = new Date(filters.fromDate);
@@ -659,6 +712,7 @@ class SalesRepository {
           { customer: { name: { contains: clean, mode: 'insensitive' } } },
           { seller: { userName: { contains: clean, mode: 'insensitive' } } },
           { seller: { shopName: { contains: clean, mode: 'insensitive' } } },
+          { location: { name: { contains: clean, mode: 'insensitive' } } },
           { serialNumber: { contains: clean, mode: 'insensitive' } },
         ],
       });
@@ -669,6 +723,7 @@ class SalesRepository {
       include: {
         customer: true,
         seller: { select: { id: true, userName: true, shopName: true } },
+        location: { select: { id: true, name: true, code: true, type: true } },
       },
       orderBy: { rentedAt: 'desc' },
       take,

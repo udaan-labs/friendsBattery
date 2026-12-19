@@ -27,6 +27,7 @@ Name | Type | Description | Notes
 **quantity** | **int** |  | [optional] 
 **customer** | [**SaleCustomer**](SaleCustomer.md) |  | [optional] 
 **seller** | [**SaleSeller**](SaleSeller.md) |  | [optional] 
+**location** | [**SaleLocation**](SaleLocation.md) |  | [optional] 
 **product** | [**SaleProduct**](SaleProduct.md) |  | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

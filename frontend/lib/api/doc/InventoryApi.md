@@ -15,7 +15,7 @@ Method | HTTP request | Description
 [**apiInventoryGet**](InventoryApi.md#apiinventoryget) | **GET** /api/inventory | Return logged-in user&#39;s inventory
 [**apiInventoryProductDetailsGet**](InventoryApi.md#apiinventoryproductdetailsget) | **GET** /api/inventory/product-details | Fetch details of a product (stock count &amp; min sell price) by product name and model IDs
 [**apiInventoryProductIdGet**](InventoryApi.md#apiinventoryproductidget) | **GET** /api/inventory/{productId} | Return one inventory item
-[**apiInventoryScanForSaleGet**](InventoryApi.md#apiinventoryscanforsaleget) | **GET** /api/inventory/scan-for-sale | Scan serial for sale (owner stock; EMPLOYEE &#x3D; location stock)
+[**apiInventoryScanForSaleGet**](InventoryApi.md#apiinventoryscanforsaleget) | **GET** /api/inventory/scan-for-sale | Scan serial for sale (owner stock; EMPLOYEE &#x3D; location stock; SA/Admin optional location_id)
 [**apiInventoryUnitSerialNumberDelete**](InventoryApi.md#apiinventoryunitserialnumberdelete) | **DELETE** /api/inventory/unit/{serialNumber} | Remove a specific serial number unit from inventory (Admin only)
 [**apiInventoryUpdateStockPost**](InventoryApi.md#apiinventoryupdatestockpost) | **POST** /api/inventory/update-stock | Update admin&#39;s own inventory stock (Admin only)
 
@@ -289,9 +289,9 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **apiInventoryScanForSaleGet**
-> ScanForSaleResponse apiInventoryScanForSaleGet(serialNumber)
+> ScanForSaleResponse apiInventoryScanForSaleGet(serialNumber, locationId)
 
-Scan serial for sale (owner stock; EMPLOYEE = location stock)
+Scan serial for sale (owner stock; EMPLOYEE = location stock; SA/Admin optional location_id)
 
 ### Example
 ```dart
@@ -299,9 +299,10 @@ import 'package:friends_battery_api/api.dart';
 
 final api = FriendsBatteryApi().getInventoryApi();
 final String serialNumber = serialNumber_example; // String | 
+final int locationId = 56; // int | SA/Admin only. Scan available unit at this shop or warehouse.
 
 try {
-    final response = api.apiInventoryScanForSaleGet(serialNumber);
+    final response = api.apiInventoryScanForSaleGet(serialNumber, locationId);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling InventoryApi->apiInventoryScanForSaleGet: $e\n');
@@ -313,6 +314,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **serialNumber** | **String**|  | 
+ **locationId** | **int**| SA/Admin only. Scan available unit at this shop or warehouse. | [optional] 
 
 ### Return type
 

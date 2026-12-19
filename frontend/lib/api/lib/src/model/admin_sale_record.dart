@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:friends_battery_api/src/model/sale_location.dart';
 import 'package:friends_battery_api/src/model/admin_sale_shipment.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:friends_battery_api/src/model/sale_customer.dart';
@@ -32,6 +33,7 @@ part 'admin_sale_record.g.dart';
 /// * [deposit] 
 /// * [place] 
 /// * [seller] 
+/// * [location] 
 /// * [customer] 
 /// * [product] 
 /// * [shipment] 
@@ -86,6 +88,9 @@ abstract class AdminSaleRecord implements Built<AdminSaleRecord, AdminSaleRecord
 
   @BuiltValueField(wireName: r'seller')
   SaleSeller? get seller;
+
+  @BuiltValueField(wireName: r'location')
+  SaleLocation? get location;
 
   @BuiltValueField(wireName: r'customer')
   SaleCustomer? get customer;
@@ -229,6 +234,13 @@ class _$AdminSaleRecordSerializer implements PrimitiveSerializer<AdminSaleRecord
       yield serializers.serialize(
         object.seller,
         specifiedType: const FullType(SaleSeller),
+      );
+    }
+    if (object.location != null) {
+      yield r'location';
+      yield serializers.serialize(
+        object.location,
+        specifiedType: const FullType(SaleLocation),
       );
     }
     if (object.customer != null) {
@@ -392,6 +404,13 @@ class _$AdminSaleRecordSerializer implements PrimitiveSerializer<AdminSaleRecord
             specifiedType: const FullType(SaleSeller),
           ) as SaleSeller;
           result.seller.replace(valueDes);
+          break;
+        case r'location':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(SaleLocation),
+          ) as SaleLocation;
+          result.location.replace(valueDes);
           break;
         case r'customer':
           final valueDes = serializers.deserialize(

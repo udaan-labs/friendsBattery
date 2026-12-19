@@ -589,11 +589,12 @@ class InventoryApi {
     );
   }
 
-  /// Scan serial for sale (owner stock; EMPLOYEE &#x3D; location stock)
+  /// Scan serial for sale (owner stock; EMPLOYEE &#x3D; location stock; SA/Admin optional location_id)
   /// 
   ///
   /// Parameters:
   /// * [serialNumber] 
+  /// * [locationId] - SA/Admin only. Scan available unit at this shop or warehouse.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -605,6 +606,7 @@ class InventoryApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<ScanForSaleResponse>> apiInventoryScanForSaleGet({ 
     required String serialNumber,
+    int? locationId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -633,6 +635,7 @@ class InventoryApi {
 
     final _queryParameters = <String, dynamic>{
       r'serial_number': encodeQueryParameter(_serializers, serialNumber, const FullType(String)),
+      if (locationId != null) r'location_id': encodeQueryParameter(_serializers, locationId, const FullType(int)),
     };
 
     final _response = await _dio.request<Object>(

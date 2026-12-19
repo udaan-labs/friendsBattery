@@ -23,6 +23,7 @@ part 'create_sale_request.g.dart';
 /// * [scrapSerial] - Old battery serial when sale_type=SCRAP
 /// * [paymentMode] - CREDIT = unpaid or partial
 /// * [amountPaid] - Paid now when payment_mode is CREDIT (0..sell_price). Ignored for CASH/ONLINE.
+/// * [locationId] - SA/Admin only: create bill for this in-scope shop/warehouse using its stock. Ignored for Seller/Employee.
 @BuiltValue()
 abstract class CreateSaleRequest implements Built<CreateSaleRequest, CreateSaleRequestBuilder> {
   @BuiltValueField(wireName: r'product_name_id')
@@ -63,6 +64,10 @@ abstract class CreateSaleRequest implements Built<CreateSaleRequest, CreateSaleR
   /// Paid now when payment_mode is CREDIT (0..sell_price). Ignored for CASH/ONLINE.
   @BuiltValueField(wireName: r'amount_paid')
   num? get amountPaid;
+
+  /// SA/Admin only: create bill for this in-scope shop/warehouse using its stock. Ignored for Seller/Employee.
+  @BuiltValueField(wireName: r'location_id')
+  int? get locationId;
 
   CreateSaleRequest._();
 
@@ -152,6 +157,13 @@ class _$CreateSaleRequestSerializer implements PrimitiveSerializer<CreateSaleReq
       yield serializers.serialize(
         object.amountPaid,
         specifiedType: const FullType(num),
+      );
+    }
+    if (object.locationId != null) {
+      yield r'location_id';
+      yield serializers.serialize(
+        object.locationId,
+        specifiedType: const FullType.nullable(int),
       );
     }
   }
@@ -255,6 +267,14 @@ class _$CreateSaleRequestSerializer implements PrimitiveSerializer<CreateSaleReq
             specifiedType: const FullType(num),
           ) as num;
           result.amountPaid = valueDes;
+          break;
+        case r'location_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.locationId = valueDes;
           break;
         default:
           unhandled.add(key);

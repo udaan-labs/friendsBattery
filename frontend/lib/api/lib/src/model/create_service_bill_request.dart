@@ -19,6 +19,7 @@ part 'create_service_bill_request.g.dart';
 /// * [vehicleNumber] 
 /// * [place] - Required when service_type is JUMPSTART
 /// * [paymentMode] 
+/// * [locationId] - SA/Admin only: attribute service bill to this in-scope shop/warehouse. Ignored for Seller/Employee.
 @BuiltValue()
 abstract class CreateServiceBillRequest implements Built<CreateServiceBillRequest, CreateServiceBillRequestBuilder> {
   @BuiltValueField(wireName: r'service_type')
@@ -44,6 +45,10 @@ abstract class CreateServiceBillRequest implements Built<CreateServiceBillReques
   @BuiltValueField(wireName: r'payment_mode')
   CreateServiceBillRequestPaymentModeEnum? get paymentMode;
   // enum paymentModeEnum {  CASH,  ONLINE,  CREDIT,  };
+
+  /// SA/Admin only: attribute service bill to this in-scope shop/warehouse. Ignored for Seller/Employee.
+  @BuiltValueField(wireName: r'location_id')
+  int? get locationId;
 
   CreateServiceBillRequest._();
 
@@ -108,6 +113,13 @@ class _$CreateServiceBillRequestSerializer implements PrimitiveSerializer<Create
       yield serializers.serialize(
         object.paymentMode,
         specifiedType: const FullType(CreateServiceBillRequestPaymentModeEnum),
+      );
+    }
+    if (object.locationId != null) {
+      yield r'location_id';
+      yield serializers.serialize(
+        object.locationId,
+        specifiedType: const FullType.nullable(int),
       );
     }
   }
@@ -183,6 +195,14 @@ class _$CreateServiceBillRequestSerializer implements PrimitiveSerializer<Create
             specifiedType: const FullType(CreateServiceBillRequestPaymentModeEnum),
           ) as CreateServiceBillRequestPaymentModeEnum;
           result.paymentMode = valueDes;
+          break;
+        case r'location_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.locationId = valueDes;
           break;
         default:
           unhandled.add(key);

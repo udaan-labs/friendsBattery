@@ -51,6 +51,8 @@ const createSaleSchema = z.object({
       payment_mode: paymentMode,
       amount_paid: moneyNonNegative.optional(),
       scrap_serial: optionalStr(100),
+      /** Optional target shop/warehouse (SA/Admin only; ignored for Seller/Employee). */
+      location_id: z.number().int().positive().optional().nullable(),
     })
     .superRefine((body, ctx) => {
       if (body.sale_type === 'SCRAP' && !body.scrap_serial) {
@@ -88,6 +90,8 @@ const createRentSchema = z.object({
     customer_number: customerNumber,
     deposit: moneyPositive,
     payment_mode: paymentMode,
+    /** Optional target shop/warehouse (SA/Admin only; ignored for Seller/Employee). */
+    location_id: z.number().int().positive().optional().nullable(),
   }),
 });
 
@@ -119,6 +123,8 @@ const createServiceBillSchema = z.object({
       vehicle_number: optionalStr(50),
       place: optionalStr(200),
       payment_mode: paymentMode,
+      /** Optional target shop/warehouse (SA/Admin only; ignored for Seller/Employee). */
+      location_id: z.number().int().positive().optional().nullable(),
     })
     .superRefine((body, ctx) => {
       if (body.service_type === 'JUMPSTART' && !body.place) {
