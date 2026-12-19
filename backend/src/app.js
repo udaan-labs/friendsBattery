@@ -16,8 +16,8 @@ app.use(helmet());
 const corsOptions = {
   origin: '*', // For development with Cloudflare Tunnel, allow all origins
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  // Mobile/Bruno use auth-id + auth-key (not only Bearer Authorization)
-  allowedHeaders: ['Content-Type', 'Authorization', 'auth-id', 'auth-key', 'auth_id', 'auth_key', 'authid']
+  // Mobile/Bruno use auth-id + auth-key (not only Bearer Authorization); Flutter web sends ngrok-skip-browser-warning
+  allowedHeaders: ['Content-Type', 'Authorization', 'auth-id', 'auth-key', 'auth_id', 'auth_key', 'authid', 'ngrok-skip-browser-warning']
 };
 app.use(cors(corsOptions));
 app.use(morgan('dev'));
