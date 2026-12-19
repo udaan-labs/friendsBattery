@@ -1,4 +1,4 @@
-name: Deploy Backend Prod (DB + Vercel)
+name: Deploy Prod (DB + Vercel + Shorebird Patch)
 
 on:
   workflow_dispatch:
@@ -52,3 +52,55 @@ jobs:
           # account owns this deployment. .vercelignore cannot hide .git.
           rm -rf .git
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+
+  shorebird-patch-prod:
+    name: Shorebird Patch (Prod)
+    needs: backend-prod
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle Build Cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Shorebird & Flutter
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          flutter-version: 'latest'
+          cache: true
+
+      - name: Setup Prod Environment File
+        env:
+          ENV_PROD_CONTENT: ${{ secrets.ENV_PRODUCTION }}
+        run: |
+          if [ -z "$ENV_PROD_CONTENT" ]; then
+            echo "ENV_PRODUCTION secret is required"
+            exit 1
+          fi
+          echo "$ENV_PROD_CONTENT" > .env.production
+          touch .env.local
+          cp shorebird.prod.yaml shorebird.yaml
+
+      - name: Install Flutter Dependencies
+        run: flutter pub get
+
+      - name: Upload Shorebird Patch (Prod)
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          if [ -z "$SHOREBIRD_TOKEN" ]; then
+            echo "SHOREBIRD_TOKEN secret is required"
+            exit 1
+          fi
+          shorebird patch android -- --dart-define=ENV_FILE=.env.production --android-skip-build-dependency-validation
