@@ -8,6 +8,8 @@ import '../../../../shared/utils/app_formatters.dart';
 import '../../../shared/inventory/providers/inventory_provider.dart';
 import '../../../shared/staff/providers/staff_providers.dart';
 import '../../../shared/staff/widgets/staff_member_group.dart';
+import '../../accounts/providers/accounts_providers.dart';
+import '../../accounts/widgets/change_role_dialog.dart';
 import '../../sellers/widgets/change_password_dialog.dart';
 import 'location_header_card.dart';
 import 'location_staff_actions.dart';
@@ -137,6 +139,22 @@ class ShopDetailBody extends ConsumerWidget {
                       );
                     }
                   : null;
+              final onChangeRole = isAdmin
+                  ? (ShopStaffMember m) async {
+                      if (m.id == null) return;
+                      final changed = await ChangeRoleDialog.show(
+                        context,
+                        userId: m.id!,
+                        userName: m.userName ?? 'Staff Member',
+                        currentRole: m.role?.name ?? 'SELLER',
+                        currentEmployeeRoleId: m.employeeRole?.id,
+                      );
+                      if (changed == true) {
+                        ref.invalidate(locationStaffProvider(locationId));
+                        ref.invalidate(accountsListProvider);
+                      }
+                    }
+                  : null;
               return Column(
                 children: [
                   StaffMemberGroup(
@@ -153,6 +171,7 @@ class ShopDetailBody extends ConsumerWidget {
                     onToggleActive: onToggle,
                     onMove: onMove,
                     onChangePassword: onChangePassword,
+                    onChangeRole: onChangeRole,
                   ),
                   const SizedBox(height: 12),
                   StaffMemberGroup(
@@ -169,6 +188,7 @@ class ShopDetailBody extends ConsumerWidget {
                     onToggleActive: onToggle,
                     onMove: onMove,
                     onChangePassword: onChangePassword,
+                    onChangeRole: onChangeRole,
                   ),
                 ],
               );

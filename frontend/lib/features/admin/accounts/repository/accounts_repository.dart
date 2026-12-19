@@ -50,4 +50,24 @@ class AccountsRepository {
       _fromDio(e);
     }
   }
+
+  Future<void> changeRole({
+    required int id,
+    required String role,
+    int? employeeRoleId,
+  }) async {
+    try {
+      await _users.apiUsersIdRolePatch(
+        id: id,
+        changeRoleRequest: ChangeRoleRequest((b) {
+          b.role = ChangeRoleRequestRoleEnum.valueOf(role);
+          if (role == 'EMPLOYEE' && employeeRoleId != null) {
+            b.employeeRoleId = employeeRoleId;
+          }
+        }),
+      );
+    } on DioException catch (e) {
+      _fromDio(e);
+    }
+  }
 }

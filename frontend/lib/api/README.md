@@ -134,6 +134,7 @@ Class | Method | HTTP request | Description
 [*UsersApi*](doc/UsersApi.md) | [**apiUsersGet**](doc/UsersApi.md#apiusersget) | **GET** /api/users | List admins, sellers, and employees
 [*UsersApi*](doc/UsersApi.md) | [**apiUsersIdActivePatch**](doc/UsersApi.md#apiusersidactivepatch) | **PATCH** /api/users/{id}/active | Activate or deactivate an admin, seller, or employee
 [*UsersApi*](doc/UsersApi.md) | [**apiUsersIdPasswordPatch**](doc/UsersApi.md#apiusersidpasswordpatch) | **PATCH** /api/users/{id}/password | Reset or change password for a seller or employee
+[*UsersApi*](doc/UsersApi.md) | [**apiUsersIdRolePatch**](doc/UsersApi.md#apiusersidrolepatch) | **PATCH** /api/users/{id}/role | Change a user&#39;s system role
 
 
 ## Documentation For Models
@@ -194,6 +195,9 @@ Class | Method | HTTP request | Description
  - [ChangePasswordData](doc/ChangePasswordData.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ChangePasswordResponse](doc/ChangePasswordResponse.md)
+ - [ChangeRoleData](doc/ChangeRoleData.md)
+ - [ChangeRoleRequest](doc/ChangeRoleRequest.md)
+ - [ChangeRoleResponse](doc/ChangeRoleResponse.md)
  - [CreateEmployeeRequest](doc/CreateEmployeeRequest.md)
  - [CreateEmployeeResponse](doc/CreateEmployeeResponse.md)
  - [CreateLocationRequest](doc/CreateLocationRequest.md)

@@ -29,6 +29,15 @@ class UsersController {
       return handleRouteError(res, error, 'Change Password Error:');
     }
   }
+
+  async changeRole(req, res) {
+    try {
+      const data = await usersService.changeRole(req.user, req.params.id, req.body);
+      return successResponse(res, 200, 'User role updated successfully', data);
+    } catch (error) {
+      return handleRouteError(res, error, 'Change Role Error:');
+    }
+  }
 }
 
 module.exports = new UsersController();

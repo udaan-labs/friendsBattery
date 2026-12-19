@@ -70,6 +70,9 @@ import 'package:friends_battery_api/src/model/available_serials_response.dart';
 import 'package:friends_battery_api/src/model/change_password_data.dart';
 import 'package:friends_battery_api/src/model/change_password_request.dart';
 import 'package:friends_battery_api/src/model/change_password_response.dart';
+import 'package:friends_battery_api/src/model/change_role_data.dart';
+import 'package:friends_battery_api/src/model/change_role_request.dart';
+import 'package:friends_battery_api/src/model/change_role_response.dart';
 import 'package:friends_battery_api/src/model/create_employee_request.dart';
 import 'package:friends_battery_api/src/model/create_employee_response.dart';
 import 'package:friends_battery_api/src/model/create_location_request.dart';
@@ -252,6 +255,9 @@ part 'serializers.g.dart';
   ChangePasswordData,
   ChangePasswordRequest,
   ChangePasswordResponse,
+  ChangeRoleData,
+  ChangeRoleRequest,
+  ChangeRoleResponse,
   CreateEmployeeRequest,
   CreateEmployeeResponse,
   CreateLocationRequest,

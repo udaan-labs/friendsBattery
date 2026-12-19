@@ -24,4 +24,19 @@ const changePasswordSchema = z.object({
   }),
 });
 
-module.exports = { listAccountsSchema, setActiveSchema, changePasswordSchema };
+const changeRoleSchema = z.object({
+  params: z.object({
+    id: z.string().regex(/^\d+$/).transform(Number),
+  }),
+  body: z.object({
+    role: z.enum(['ADMIN', 'SELLER', 'EMPLOYEE']),
+    employee_role_id: z.number().int().positive().optional().nullable(),
+  }),
+});
+
+module.exports = {
+  listAccountsSchema,
+  setActiveSchema,
+  changePasswordSchema,
+  changeRoleSchema,
+};

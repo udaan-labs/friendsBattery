@@ -6,6 +6,7 @@ import '../../../shared/staff/widgets/people_search_field.dart';
 import '../providers/accounts_providers.dart';
 import '../widgets/account_tile.dart';
 import '../widgets/accounts_role_chips.dart';
+import '../widgets/change_role_dialog.dart';
 
 class AccountsScreen extends ConsumerWidget {
   const AccountsScreen({super.key});
@@ -79,6 +80,19 @@ class AccountsScreen extends ConsumerWidget {
                       final user = visible[index];
                       return AccountTile(
                         user: user,
+                        onChangeRole: user.id == null
+                            ? null
+                            : () async {
+                                final changed = await ChangeRoleDialog.show(
+                                  context,
+                                  userId: user.id!,
+                                  userName: user.userName ?? user.userId ?? 'User',
+                                  currentRole: user.role?.name ?? 'SELLER',
+                                );
+                                if (changed == true) {
+                                  ref.invalidate(accountsListProvider);
+                                }
+                              },
                         onSetActive: (isActive) async {
                           try {
                             await ref.read(accountsRepositoryProvider).setActive(

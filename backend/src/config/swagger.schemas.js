@@ -1787,5 +1787,34 @@ module.exports = {
       message: { type: 'string' },
       data: { $ref: '#/components/schemas/ChangePasswordData' },
     },
-  }
+  },
+  ChangeRoleRequest: {
+    type: 'object',
+    required: ['role'],
+    properties: {
+      role: { type: 'string', enum: ['ADMIN', 'SELLER', 'EMPLOYEE'] },
+      employee_role_id: {
+        type: 'integer',
+        nullable: true,
+        description: 'Optional employee job title when role is EMPLOYEE',
+      },
+    },
+  },
+  ChangeRoleData: {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      user_id: { type: 'string' },
+      role: { type: 'string', enum: ['ADMIN', 'SELLER', 'EMPLOYEE'] },
+      employee_role_id: { type: 'integer', nullable: true },
+    },
+  },
+  ChangeRoleResponse: {
+    type: 'object',
+    properties: {
+      success: { type: 'boolean' },
+      message: { type: 'string' },
+      data: { $ref: '#/components/schemas/ChangeRoleData' },
+    },
+  },
 };

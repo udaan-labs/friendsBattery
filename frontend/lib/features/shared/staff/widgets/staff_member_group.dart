@@ -17,6 +17,7 @@ class StaffMemberGroup extends StatelessWidget {
     this.onToggleActive,
     this.onMove,
     this.onChangePassword,
+    this.onChangeRole,
     this.onMemberTap,
   });
 
@@ -32,6 +33,7 @@ class StaffMemberGroup extends StatelessWidget {
       onToggleActive;
   final Future<void> Function(ShopStaffMember member)? onMove;
   final Future<void> Function(ShopStaffMember member)? onChangePassword;
+  final Future<void> Function(ShopStaffMember member)? onChangeRole;
   final void Function(ShopStaffMember member)? onMemberTap;
 
   @override
@@ -94,6 +96,7 @@ class StaffMemberGroup extends StatelessWidget {
                 onToggleActive: onToggleActive,
                 onMove: onMove,
                 onChangePassword: onChangePassword,
+                onChangeRole: onChangeRole,
                 onMemberTap: onMemberTap,
               ),
             ),
@@ -111,6 +114,7 @@ class _Tile extends StatelessWidget {
     this.onToggleActive,
     this.onMove,
     this.onChangePassword,
+    this.onChangeRole,
     this.onMemberTap,
   });
 
@@ -121,6 +125,7 @@ class _Tile extends StatelessWidget {
       onToggleActive;
   final Future<void> Function(ShopStaffMember member)? onMove;
   final Future<void> Function(ShopStaffMember member)? onChangePassword;
+  final Future<void> Function(ShopStaffMember member)? onChangeRole;
   final void Function(ShopStaffMember member)? onMemberTap;
 
   Future<void> _toggle(BuildContext context) async {
@@ -145,7 +150,8 @@ class _Tile extends StatelessWidget {
     final canToggle = onToggleActive != null && member.id != null;
     final canMove = onMove != null && member.id != null;
     final canChangePassword = onChangePassword != null && member.id != null;
-    final hasMenu = canToggle || canMove || canChangePassword;
+    final canChangeRole = onChangeRole != null && member.id != null;
+    final hasMenu = canToggle || canMove || canChangePassword || canChangeRole;
 
     final row = Row(
         children: [
@@ -215,6 +221,8 @@ class _Tile extends StatelessWidget {
               onSelected: (value) async {
                 if (value == 'change_password') {
                   await onChangePassword!(member);
+                } else if (value == 'change_role') {
+                  await onChangeRole!(member);
                 } else if (value == 'move') {
                   await onMove!(member);
                 } else if (value == 'toggle' && context.mounted) {
@@ -230,6 +238,17 @@ class _Tile extends StatelessWidget {
                         Icon(Icons.key_rounded, size: 18, color: Color(0xFF64748B)),
                         SizedBox(width: 8),
                         Text('Change Password'),
+                      ],
+                    ),
+                  ),
+                if (canChangeRole)
+                  const PopupMenuItem(
+                    value: 'change_role',
+                    child: Row(
+                      children: [
+                        Icon(Icons.manage_accounts_outlined, size: 18, color: Color(0xFF64748B)),
+                        SizedBox(width: 8),
+                        Text('Change Role'),
                       ],
                     ),
                   ),

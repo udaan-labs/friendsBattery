@@ -29,6 +29,7 @@ class UsersRepository {
         isActive: true,
         parentId: true,
         locationId: true,
+        employeeRoleId: true,
         location: {
           select: {
             id: true,
@@ -49,6 +50,26 @@ class UsersRepository {
         userId: true,
         role: true,
         isActive: true,
+      },
+    });
+  }
+
+  findEmployeeRoleById(id) {
+    return prisma.employeeRole.findUnique({
+      where: { id: BigInt(id) },
+      select: { id: true, name: true },
+    });
+  }
+
+  updateRole(id, { role, employeeRoleId }) {
+    return prisma.user.update({
+      where: { id: BigInt(id) },
+      data: { role, employeeRoleId },
+      select: {
+        id: true,
+        userId: true,
+        role: true,
+        employeeRoleId: true,
       },
     });
   }

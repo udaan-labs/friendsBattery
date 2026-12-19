@@ -8,10 +8,12 @@ class AccountTile extends StatelessWidget {
     super.key,
     required this.user,
     required this.onSetActive,
+    this.onChangeRole,
   });
 
   final AccountUser user;
   final Future<void> Function(bool isActive) onSetActive;
+  final VoidCallback? onChangeRole;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +53,12 @@ class AccountTile extends StatelessWidget {
               ],
             ),
           ),
+          if (onChangeRole != null && user.id != null)
+            IconButton(
+              icon: const Icon(Icons.manage_accounts_outlined, size: 22),
+              tooltip: 'Change role',
+              onPressed: onChangeRole,
+            ),
           Switch.adaptive(
             value: active,
             activeThumbColor: AppTheme.primary,

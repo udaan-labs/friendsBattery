@@ -1,7 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const usersController = require('./users.controller');
-const { listAccountsSchema, setActiveSchema, changePasswordSchema } = require('./users.validation');
+const {
+  listAccountsSchema,
+  setActiveSchema,
+  changePasswordSchema,
+  changeRoleSchema,
+} = require('./users.validation');
 const { authenticate } = require('../../shared/middleware/auth.middleware');
 const { requireRole, requireSuperAdminOrAdmin } = require('../../shared/middleware/role.middleware');
 const { validateRequest } = require('../../shared/middleware/validation.middleware');
@@ -140,6 +145,54 @@ router.patch(
   requireSuperAdminOrAdmin,
   validateRequest(changePasswordSchema),
   usersController.changePassword
+);
+
+/**
+ * @swagger
+ * /api/users/{id}/role:
+ *   patch:
+ *     summary: Change a user's system role
+ *     description: |
+ *       Super Admin can switch any non-self non-SUPER_ADMIN user between ADMIN, SELLER, and EMPLOYEE.
+ *       Admin can switch only SELLER and EMPLOYEE users under their shop scope (cannot assign/change ADMIN).
+ *       Optional employee_role_id sets job title when switching to EMPLOYEE.
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ChangeRoleRequest'
+ *     responses:
+ *       200:
+ *         description: User role updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ChangeRoleResponse'
+ *       400:
+ *         description: Validation error or employee is currently checked in
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ *       404:
+ *         description: User not found
+ */
+router.patch(
+  '/:id/role',
+  authenticate,
+  requireSuperAdminOrAdmin,
+  validateRequest(changeRoleSchema),
+  usersController.changeRole
 );
 
 module.exports = router;
